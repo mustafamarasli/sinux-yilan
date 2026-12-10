@@ -6,21 +6,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Sinux Yılan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Color+Emoji&display=swap">
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--ac:#22c55e;--ac2:#f472b6;--tx:#f1f5f9;--mut:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:radial-gradient(circle at 50% 0,#1e3a5f,var(--bg) 70%);color:var(--tx);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
+html,body{height:100%;background:radial-gradient(circle at 50% 0,#1e3a5f,var(--bg) 70%);color:var(--tx);font-family:Fredoka,'Noto Color Emoji',system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
 #hud{display:flex;gap:18px;font-size:20px;font-weight:600;align-items:center}
-#hud button{font-size:20px;background:var(--panel);border:0;color:var(--tx);border-radius:10px;padding:4px 10px;cursor:pointer}
+#hud button{font:20px Fredoka,"Noto Color Emoji",sans-serif;background:var(--panel);border:0;color:var(--tx);border-radius:10px;padding:4px 10px;cursor:pointer}
 #wrap{position:relative}
 canvas{display:block;border-radius:16px;box-shadow:0 10px 40px #0008,0 0 0 3px #334155;background:#14532d}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0f172ae6;border-radius:16px;text-align:center;padding:20px}
 .scr.on{display:flex}
 h1{font-size:clamp(36px,9vw,64px);background:linear-gradient(90deg,#4ade80,#facc15,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:32px}
-.btn{font:600 20px Fredoka,sans-serif;min-width:220px;padding:12px 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 0 #14532d;transition:transform .1s}
+.btn{font:600 20px Fredoka,'Noto Color Emoji',sans-serif;min-width:220px;padding:12px 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 0 #14532d;transition:transform .1s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #14532d}
 .btn.alt{background:linear-gradient(135deg,#475569,#64748b);box-shadow:0 4px 0 #1e293b}
 .row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(320px,90%);font-size:18px}
@@ -32,7 +32,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font-size:clamp(24px,6vw,40px);font-weight:700;color:#fff;text-shadow:0 0 12px var(--ac2),0 3px 0 #9d174d;pointer-events:none;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .4s}
 #toast.on{transform:translate(-50%,-50%) scale(1)}
 #pad{display:none;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px}
-#pad button{font-size:24px;border:0;border-radius:12px;background:var(--panel);color:var(--tx)}
+#pad button{font:24px Fredoka,"Noto Color Emoji",sans-serif;border:0;border-radius:12px;background:var(--panel);color:var(--tx)}
 @media (pointer:coarse){#pad{display:grid}}
 </style>
 </head>
@@ -83,6 +83,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 const $=id=>document.getElementById(id);
 const FRUITS=['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🍉','🍊','🍋','🍐','🥭','🫐'];
 const GIRL='💁‍♀️';
+// Hazır emoji görselleri: Twemoji (CC-BY 4.0), jsDelivr CDN
+const TW='https://cdn.jsdelivr.net/gh/jdecked/twemoji'+String.fromCharCode(64)+'15.1.0/assets/svg/';
+const IMG={};
+const twe=e=>{let c=[...e].map(ch=>ch.codePointAt(0).toString(16));if(!c.includes('200d'))c=c.filter(x=>x!=='fe0f');return TW+c.join('-')+'.svg'};
+FRUITS.concat(GIRL).forEach(e=>{const i=new Image();i.src=twe(e);IMG[e]=i});
 const NAMES=['Abdullah','Ayberk','Kaan','Mustafa','Sefa','Tayyip','Yunus'];
 let bag=[];
 const nextName=()=>{if(!bag.length){bag=NAMES.slice();for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
@@ -156,7 +161,8 @@ function draw(){
   const pulse=1+Math.sin(performance.now()/180)*.08;
   cx.font=Math.floor(cell*.85*pulse)+'px serif';cx.textAlign='center';cx.textBaseline='middle';
   if(food.g){cx.fillStyle='#f472b655';cx.beginPath();cx.arc((food.x+.5)*cell,(food.y+.5)*cell,cell*.7*pulse,0,7);cx.fill()}
-  cx.fillText(food.e,(food.x+.5)*cell,(food.y+.55)*cell);
+  const im=IMG[food.e],fs=cell*.9*pulse;
+  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,(food.x+.5)*cell-fs/2,(food.y+.5)*cell-fs/2,fs,fs);else cx.fillText(food.e,(food.x+.5)*cell,(food.y+.55)*cell);
   snake.forEach((s,i)=>{const k=i/snake.length;cx.fillStyle=`hsl(${200+k*60},85%,${60-k*20}%)`;const p=i?cell*.1:cell*.04;cx.beginPath();cx.roundRect(s.x*cell+p,s.y*cell+p,cell-2*p,cell-2*p,cell*.35);cx.fill()});
   const h=snake[0],ex=(h.x+.5)*cell,ey=(h.y+.5)*cell,ox=dir[0]*cell*.15,oy=dir[1]*cell*.15,px=-dir[1]*cell*.18,py=dir[0]*cell*.18;
   [[1],[-1]].forEach(([s])=>{cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+ox+px*s,ey+oy+py*s,cell*.13,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(ex+ox*1.5+px*s,ey+oy*1.5+py*s,cell*.06,0,7);cx.fill()});
