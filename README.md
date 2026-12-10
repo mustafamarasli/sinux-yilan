@@ -1,6 +1,8 @@
-# 🐍 Sinux Yılan
+<img src="assets/branding/logo-256.png" width="128" alt="Sinux Yılan logosu">
 
-Emoji meyveli tarayıcı yılan oyunu. Her 5 meyveden sonra sürpriz konuk 💁‍♀️ gelir ve "Ye beni …!" diye seslenir.
+# Sinux Yılan
+
+Emoji meyveli tarayıcı yılan oyunu. Eğik kamerayla 3D görünümlü kum zemin, pullu ve gölgeli yılan. Her 5 meyveden sonra sürpriz konuk 💁‍♀️ gelir ve komik bir cümleyle seslenir.
 
 **Oyna:** https://mustafamarasli.github.io/sinux-yilan/
 
