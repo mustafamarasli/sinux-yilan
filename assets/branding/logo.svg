@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4c1d95"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="apple" cx=".35" cy=".35" r=".7">
+      <stop offset="0" stop-color="#fda4af"/><stop offset=".35" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="10"/>
+  <!-- S bicimli yilan govdesi -->
+  <path d="M120 400 C 210 400 360 400 360 330 C 360 262 150 290 150 205 C 150 140 260 130 330 140"
+        fill="none" stroke="#0b3b2a" stroke-opacity=".35" stroke-width="74" stroke-linecap="round" transform="translate(6 10)"/>
+  <path d="M120 400 C 210 400 360 400 360 330 C 360 262 150 290 150 205 C 150 140 260 130 330 140"
+        fill="none" stroke="url(#body)" stroke-width="70" stroke-linecap="round"/>
+  <path d="M120 400 C 210 400 360 400 360 330 C 360 262 150 290 150 205 C 150 140 260 130 330 140"
+        fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 34" transform="translate(-6 -12)"/>
+  <!-- bas -->
+  <ellipse cx="345" cy="140" rx="56" ry="48" fill="#38bdf8"/>
+  <ellipse cx="335" cy="122" rx="30" ry="14" fill="#ffffff" fill-opacity=".35"/>
+  <circle cx="340" cy="118" r="17" fill="#fff"/><circle cx="378" cy="128" r="15" fill="#fff"/>
+  <circle cx="345" cy="120" r="8" fill="#111827"/><circle cx="382" cy="130" r="7" fill="#111827"/>
+  <path d="M368 162 q 14 10 30 2" fill="none" stroke="#0c4a6e" stroke-width="6" stroke-linecap="round"/>
+  <!-- dil -->
+  <path d="M398 152 l 30 8 m -8 -2 l 12 -12 m -12 12 l 14 8" stroke="#f43f5e" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <!-- elma -->
+  <circle cx="420" cy="260" r="44" fill="url(#apple)"/>
+  <path d="M420 218 q 4 -22 18 -30" stroke="#78350f" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M424 208 q 26 -24 44 -6 q -22 18 -44 6z" fill="#22c55e"/>
+  <!-- kalp -->
+  <path d="M96 122 c -14 -26 -54 -12 -42 18 c 8 18 42 38 42 38 s 34 -20 42 -38 c 12 -30 -28 -44 -42 -18z" fill="#f472b6" stroke="#fff" stroke-width="6"/>
+</svg>
