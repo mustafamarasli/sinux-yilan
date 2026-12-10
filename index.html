@@ -31,9 +31,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 @keyframes bob{50%{transform:translateY(-8px)}}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font-size:clamp(24px,6vw,40px);font-weight:700;color:#fff;text-shadow:0 0 12px var(--ac2),0 3px 0 #9d174d;pointer-events:none;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .4s}
 #toast.on{transform:translate(-50%,-50%) scale(1)}
-#pad{display:none;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px}
-#pad button{font:24px Fredoka,"Noto Color Emoji",sans-serif;border:0;border-radius:12px;background:var(--panel);color:var(--tx)}
-@media (pointer:coarse){#pad{display:grid}}
+#pad{display:flex;justify-content:space-between;align-items:center;width:min(100%,640px);padding:0 6px}
+.grp{display:flex;gap:14px}.grp.v{flex-direction:column;gap:10px}
+#pad button{width:78px;height:68px;font:700 34px Fredoka,sans-serif;color:#fff;border:3px solid #ffffff55;border-radius:20px;cursor:pointer;
+ background:linear-gradient(160deg,#f59e0b,#ea580c);box-shadow:0 6px 0 #9a3412,0 8px 18px #0007;touch-action:none}
+#pad .grp.v button{background:linear-gradient(160deg,#38bdf8,#2563eb);box-shadow:0 6px 0 #1e3a8a,0 8px 18px #0007}
+#pad button:active,#pad button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006;filter:brightness(1.2)}
+@media (pointer:fine){#pad button{width:64px;height:54px;font-size:28px}}
 </style>
 </head>
 <body>
@@ -51,9 +55,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
     </div>
     <div class="scr" id="set">
       <h2>⚙ Ayarlar</h2>
-      <div class="row">Hız<select id="oSpeed"><option value="150">Yavaş</option><option value="110">Normal</option><option value="75">Hızlı</option><option value="50">Çılgın</option></select></div>
+      <div class="row">Hız<select id="oSpeed"><option value="260">Yavaş</option><option value="200">Normal</option><option value="150">Hızlı</option><option value="110">Çılgın</option></select></div>
       <div class="row">Duvarlar<select id="oWall"><option value="0">Geçişli</option><option value="1">Ölümcül</option></select></div>
-      <div class="row">Alan<select id="oGrid"><option value="16">Küçük</option><option value="20">Orta</option><option value="26">Büyük</option></select></div>
+      <div class="row">Alan<select id="oGrid"><option value="11">Küçük</option><option value="13">Orta</option><option value="16">Büyük</option></select></div>
       <div class="row">Efekt sesleri<input type="checkbox" id="oSfx"></div>
       <div class="row">Sesli okuma<input type="checkbox" id="oTts"></div>
       <div class="row">Müzik<input type="range" id="oMus" min="0" max="100"></div>
@@ -76,7 +80,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
       <button class="btn alt" data-go="menu">🏠 Ana Menü</button>
     </div>
   </div>
-  <div id="pad"><span></span><button data-d="0,-1">⬆</button><span></span><button data-d="-1,0">⬅</button><button data-d="0,1">⬇</button><button data-d="1,0">➡</button></div>
+  <div id="pad"><div class="grp"><button data-d="-1,0" aria-label="Sol">◀</button><button data-d="1,0" aria-label="Sağ">▶</button></div><div class="grp v"><button data-d="0,-1" aria-label="Yukarı">▲</button><button data-d="0,1" aria-label="Aşağı">▼</button></div></div>
 </div>
 <script>
 (()=>{
@@ -93,10 +97,10 @@ let bag=[];
 const nextName=()=>{if(!bag.length){bag=NAMES.slice();for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
 
 // ---- Ayarlar ----
-const DEF={speed:110,wall:0,grid:20,sfx:true,tts:true,mus:35};
-let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sinux.set')||'{}'));
+const DEF={speed:200,wall:0,grid:13,sfx:true,tts:true,mus:35};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sinux.set2')||'{}'));
 const bind=()=>{$('oSpeed').value=S.speed;$('oWall').value=S.wall;$('oGrid').value=S.grid;$('oSfx').checked=S.sfx;$('oTts').checked=S.tts;$('oMus').value=S.mus};
-const save=()=>{S.speed=+$('oSpeed').value;S.wall=+$('oWall').value;S.grid=+$('oGrid').value;S.sfx=$('oSfx').checked;S.tts=$('oTts').checked;S.mus=+$('oMus').value;localStorage.setItem('sinux.set',JSON.stringify(S));setMusVol()};
+const save=()=>{S.speed=+$('oSpeed').value;S.wall=+$('oWall').value;S.grid=+$('oGrid').value;S.sfx=$('oSfx').checked;S.tts=$('oTts').checked;S.mus=+$('oMus').value;localStorage.setItem('sinux.set2',JSON.stringify(S));setMusVol()};
 ['oSpeed','oWall','oGrid','oSfx','oTts','oMus'].forEach(i=>$(i).addEventListener('input',save));
 bind();
 
@@ -128,13 +132,16 @@ function startMusic(){
     }
   },150);
 }
-function say(txt){if(!S.tts||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=1.05;u.pitch=1.4;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('tr'));if(v)u.voice=v;speechSynthesis.speak(u)}
+const FEMALE=/yelda|emel|seda|filiz|google|female|kad[ıi]n|zira|aylin|elif/i,MALE=/tolga|ahmet|cem|male|erkek/i;
+function femaleVoice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('tr'));return vs.find(v=>FEMALE.test(v.name)&&!/\bmale/i.test(v.name))||vs.find(v=>!MALE.test(v.name))||vs[0]}
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+function say(txt){if(!S.tts||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=.95;const v=femaleVoice();if(v)u.voice=v;u.pitch=v&&MALE.test(v.name)?1.9:1.35;speechSynthesis.speak(u)}
 
 // ---- Oyun ----
 const cv=$('c'),cx=cv.getContext('2d');
 let N,cell,snake,dir,qdir,food,eaten,score,hi=+localStorage.getItem('sinux.hi')||0,state='menu',last=0,acc=0,parts=[];
 $('hi').textContent=hi;
-function size(){const m=Math.min(innerWidth-20,innerHeight-(matchMedia('(pointer:coarse)').matches?220:90),640);cell=Math.floor(m/N);cv.width=cv.height=cell*N;cv.style.width=cv.style.height=cell*N+'px'}
+function size(){const m=Math.min(innerWidth-20,innerHeight-(matchMedia('(pointer:coarse)').matches?230:150),640);cell=Math.floor(m/N);cv.width=cv.height=cell*N;cv.style.width=cv.style.height=cell*N+'px'}
 addEventListener('resize',()=>{if(N){size();draw()}});
 function place(){let p;do{p={x:Math.random()*N|0,y:Math.random()*N|0}}while(snake.some(s=>s.x===p.x&&s.y===p.y));const g=eaten>0&&eaten%6===5;p.e=g?GIRL:FRUITS[Math.random()*FRUITS.length|0];p.g=g;food=p;$('nx').textContent=g?'Sürpriz! 💁‍♀️':'Sürprize: '+(5-eaten%6)+' 🍓'}
 function start(){N=S.grid;size();const m=N>>1;snake=[{x:m,y:m},{x:m-1,y:m},{x:m-2,y:m}];dir=qdir=[1,0];eaten=0;score=0;parts=[];$('sc').textContent=0;place();show(null);state='play';last=performance.now();acc=0}
@@ -163,12 +170,12 @@ function draw(){
   if(food.g){cx.fillStyle='#f472b655';cx.beginPath();cx.arc((food.x+.5)*cell,(food.y+.5)*cell,cell*.7*pulse,0,7);cx.fill()}
   const im=IMG[food.e],fs=cell*.9*pulse;
   if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,(food.x+.5)*cell-fs/2,(food.y+.5)*cell-fs/2,fs,fs);else cx.fillText(food.e,(food.x+.5)*cell,(food.y+.55)*cell);
-  snake.forEach((s,i)=>{const k=i/snake.length;cx.fillStyle=`hsl(${200+k*60},85%,${60-k*20}%)`;const p=i?cell*.1:cell*.04;cx.beginPath();cx.roundRect(s.x*cell+p,s.y*cell+p,cell-2*p,cell-2*p,cell*.35);cx.fill()});
+  snake.forEach((s,i)=>{const k=i/snake.length;cx.fillStyle=`hsl(${200+k*60},85%,${60-k*20}%)`;const p=i?cell*.07:cell*.02;cx.beginPath();cx.roundRect(s.x*cell+p,s.y*cell+p,cell-2*p,cell-2*p,cell*.35);cx.fill()});
   const h=snake[0],ex=(h.x+.5)*cell,ey=(h.y+.5)*cell,ox=dir[0]*cell*.15,oy=dir[1]*cell*.15,px=-dir[1]*cell*.18,py=dir[0]*cell*.18;
   [[1],[-1]].forEach(([s])=>{cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+ox+px*s,ey+oy+py*s,cell*.13,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(ex+ox*1.5+px*s,ey+oy*1.5+py*s,cell*.06,0,7);cx.fill()});
   parts=parts.filter(p=>(p.l-=.03)>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)});cx.globalAlpha=1;
 }
-function loop(t){requestAnimationFrame(loop);if(state==='play'){acc+=t-last;const sp=Math.max(S.speed-Math.floor(eaten/6)*4,S.speed*.6);while(acc>=sp&&state==='play'){acc-=sp;step()}}last=t;if(N)draw()}
+function loop(t){requestAnimationFrame(loop);if(state==='play'){acc+=t-last;const sp=Math.max(S.speed*Math.pow(.975,eaten),S.speed*.45);while(acc>=sp&&state==='play'){acc-=sp;step()}}last=t;if(N)draw()}
 requestAnimationFrame(loop);
 function turn(dx,dy){if(state!=='play')return;if(dir[0]===-dx&&dir[1]===-dy)return;qdir=[dx,dy]}
 function pause(){if(state==='play'){state='pause';show('pause')}else if(state==='pause')resume()}
@@ -177,7 +184,7 @@ const KEYS={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],Arr
 addEventListener('keydown',e=>{audio();if(KEYS[e.key]){e.preventDefault();turn(...KEYS[e.key])}else if([' ','p','P','Escape'].includes(e.key)){e.preventDefault();pause()}else if(e.key==='Enter'&&(state==='menu'||state==='over'))start()});
 let ts;addEventListener('touchstart',e=>{ts=e.touches[0]},{passive:true});
 addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.clientX,dy=t.clientY-ts.clientY;if(Math.max(Math.abs(dx),Math.abs(dy))>25){Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))}ts=null});
-document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();audio();turn(...b.dataset.d.split(',').map(Number))}));
+document.querySelectorAll('#pad button').forEach(b=>{const off=()=>b.classList.remove('on');b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');audio();turn(...b.dataset.d.split(',').map(Number))})});
 $('pb').onclick=()=>{audio();pause()};
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();play('click');const g=b.dataset.go;
   if(g==='play')start();else if(g==='resume')resume();else{if(g==='menu'){state='menu';save()}show(g);if(g==='set')bind()}}));
