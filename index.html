@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<script src="https://oracle-sunucu.tailfb86bb.ts.net:10000/oyun-kapi/kapi.js" data-oyun="sinux" data-oyun-adi="Sinux Yılan"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sinux Yılan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--ac:#22c55e;--ac2:#f472b6;--tx:#f1f5f9;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:radial-gradient(circle at 50% 0,#1e3a5f,var(--bg) 70%);color:var(--tx);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+#hud{display:flex;gap:18px;font-size:20px;font-weight:600;align-items:center}
+#hud button{font-size:20px;background:var(--panel);border:0;color:var(--tx);border-radius:10px;padding:4px 10px;cursor:pointer}
+#wrap{position:relative}
+canvas{display:block;border-radius:16px;box-shadow:0 10px 40px #0008,0 0 0 3px #334155;background:#14532d}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0f172ae6;border-radius:16px;text-align:center;padding:20px}
+.scr.on{display:flex}
+h1{font-size:clamp(36px,9vw,64px);background:linear-gradient(90deg,#4ade80,#facc15,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:32px}
+.btn{font:600 20px Fredoka,sans-serif;min-width:220px;padding:12px 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 0 #14532d;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #14532d}
+.btn.alt{background:linear-gradient(135deg,#475569,#64748b);box-shadow:0 4px 0 #1e293b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(320px,90%);font-size:18px}
+select,input[type=range]{font:16px Fredoka,sans-serif;background:var(--panel);color:var(--tx);border:1px solid #475569;border-radius:8px;padding:4px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.mut{color:var(--mut);font-size:15px;max-width:340px;line-height:1.5}
+.big{font-size:56px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font-size:clamp(24px,6vw,40px);font-weight:700;color:#fff;text-shadow:0 0 12px var(--ac2),0 3px 0 #9d174d;pointer-events:none;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .4s}
+#toast.on{transform:translate(-50%,-50%) scale(1)}
+#pad{display:none;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px}
+#pad button{font-size:24px;border:0;border-radius:12px;background:var(--panel);color:var(--tx)}
+@media (pointer:coarse){#pad{display:grid}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span>🍎 <b id="sc">0</b></span><span>🏆 <b id="hi">0</b></span><span id="nx" title="Sıradaki"></span><button id="pb" title="Duraklat">⏸</button></div>
+  <div id="wrap">
+    <canvas id="c"></canvas>
+    <div id="toast"></div>
+    <div class="scr on" id="menu">
+      <div class="big">🐍</div><h1>Sinux Yılan</h1>
+      <p class="mut">Meyveleri ye, her 5 meyveden sonra sürpriz konuk gelir! 💁‍♀️</p>
+      <button class="btn" data-go="play">▶ Oyna</button>
+      <button class="btn alt" data-go="set">⚙ Ayarlar</button>
+      <button class="btn alt" data-go="help">❓ Nasıl Oynanır</button>
+    </div>
+    <div class="scr" id="set">
+      <h2>⚙ Ayarlar</h2>
+      <div class="row">Hız<select id="oSpeed"><option value="150">Yavaş</option><option value="110">Normal</option><option value="75">Hızlı</option><option value="50">Çılgın</option></select></div>
+      <div class="row">Duvarlar<select id="oWall"><option value="0">Geçişli</option><option value="1">Ölümcül</option></select></div>
+      <div class="row">Alan<select id="oGrid"><option value="16">Küçük</option><option value="20">Orta</option><option value="26">Büyük</option></select></div>
+      <div class="row">Efekt sesleri<input type="checkbox" id="oSfx"></div>
+      <div class="row">Sesli okuma<input type="checkbox" id="oTts"></div>
+      <div class="row">Müzik<input type="range" id="oMus" min="0" max="100"></div>
+      <button class="btn" data-go="menu">✔ Kaydet</button>
+    </div>
+    <div class="scr" id="help">
+      <h2>❓ Nasıl Oynanır</h2>
+      <p class="mut">⌨ Yön tuşları / WASD ile yönet.<br>📱 Ekranda kaydır ya da alttaki tuşları kullan.<br>⏸ Boşluk / P / Esc: duraklat.<br><br>Her meyve +10 puan. 5 meyveden sonra gelen 💁‍♀️ +50 puan ve sana seslenir!</p>
+      <button class="btn" data-go="menu">⬅ Geri</button>
+    </div>
+    <div class="scr" id="pause">
+      <h2>⏸ Duraklatıldı</h2>
+      <button class="btn" data-go="resume">▶ Devam</button>
+      <button class="btn alt" data-go="menu">🏠 Ana Menü</button>
+    </div>
+    <div class="scr" id="over">
+      <div class="big">💥</div><h2>Oyun Bitti</h2>
+      <p id="fin" style="font-size:22px"></p>
+      <button class="btn" data-go="play">🔁 Tekrar</button>
+      <button class="btn alt" data-go="menu">🏠 Ana Menü</button>
+    </div>
+  </div>
+  <div id="pad"><span></span><button data-d="0,-1">⬆</button><span></span><button data-d="-1,0">⬅</button><button data-d="0,1">⬇</button><button data-d="1,0">➡</button></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const FRUITS=['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🍉','🍊','🍋','🍐','🥭','🫐'];
+const GIRL='💁‍♀️';
+const NAMES=['Abdullah','Ayberk','Kaan','Mustafa','Sefa','Tayyip','Yunus'];
+let bag=[];
+const nextName=()=>{if(!bag.length){bag=NAMES.slice();for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+
+// ---- Ayarlar ----
+const DEF={speed:110,wall:0,grid:20,sfx:true,tts:true,mus:35};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sinux.set')||'{}'));
+const bind=()=>{$('oSpeed').value=S.speed;$('oWall').value=S.wall;$('oGrid').value=S.grid;$('oSfx').checked=S.sfx;$('oTts').checked=S.tts;$('oMus').value=S.mus};
+const save=()=>{S.speed=+$('oSpeed').value;S.wall=+$('oWall').value;S.grid=+$('oGrid').value;S.sfx=$('oSfx').checked;S.tts=$('oTts').checked;S.mus=+$('oMus').value;localStorage.setItem('sinux.set',JSON.stringify(S));setMusVol()};
+['oSpeed','oWall','oGrid','oSfx','oTts','oMus'].forEach(i=>$(i).addEventListener('input',save));
+bind();
+
+// ---- Ses: Web Audio ile üretilir (telifsiz, dış dosya yok) ----
+let ac,master,musGain,musTimer;
+function audio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);musGain=ac.createGain();musGain.connect(master);setMusVol();startMusic()}
+function setMusVol(){if(musGain)musGain.gain.setTargetAtTime(S.mus/100*0.25,ac.currentTime,0.1)}
+function tone(f,t0,d,type='sine',v=.2,dest=master,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+d+.05)}
+const sfx={
+ eat(){const t=ac.currentTime;tone(520,t,.12,'square',.08,master,880);tone(1040,t+.05,.1,'sine',.1)},
+ girl(){const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.08,.25,'triangle',.15))},
+ die(){const t=ac.currentTime;tone(400,t,.6,'sawtooth',.12,master,60);tone(200,t+.1,.5,'square',.06,master,50)},
+ click(){tone(700,ac.currentTime,.05,'sine',.06)}
+};
+const play=n=>{if(ac&&S.sfx)sfx[n]()};
+// Sakin, prosedürel arka plan müziği (pentatonik arpej + yumuşak bas)
+function startMusic(){
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(musGain);
+  const chords=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
+  const pent=[523.3,587.3,659.3,784,880];
+  let step=0,next=ac.currentTime+.1;const bt=.32;
+  musTimer=setInterval(()=>{
+    while(next<ac.currentTime+.5){
+      const ch=chords[(step>>4)%4];
+      if(step%16===0){ch.forEach(f=>tone(f/2,next,bt*15,'sine',.09,lp))}
+      if(step%2===0)tone(ch[(step>>1)%3]*2,next,bt*1.8,'triangle',.05,lp);
+      if(Math.random()<.22)tone(pent[Math.random()*5|0],next,bt*2.5,'sine',.035,lp);
+      step++;next+=bt;
+    }
+  },150);
+}
+function say(txt){if(!S.tts||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=1.05;u.pitch=1.4;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('tr'));if(v)u.voice=v;speechSynthesis.speak(u)}
+
+// ---- Oyun ----
+const cv=$('c'),cx=cv.getContext('2d');
+let N,cell,snake,dir,qdir,food,eaten,score,hi=+localStorage.getItem('sinux.hi')||0,state='menu',last=0,acc=0,parts=[];
+$('hi').textContent=hi;
+function size(){const m=Math.min(innerWidth-20,innerHeight-(matchMedia('(pointer:coarse)').matches?220:90),640);cell=Math.floor(m/N);cv.width=cv.height=cell*N;cv.style.width=cv.style.height=cell*N+'px'}
+addEventListener('resize',()=>{if(N){size();draw()}});
+function place(){let p;do{p={x:Math.random()*N|0,y:Math.random()*N|0}}while(snake.some(s=>s.x===p.x&&s.y===p.y));const g=eaten>0&&eaten%6===5;p.e=g?GIRL:FRUITS[Math.random()*FRUITS.length|0];p.g=g;food=p;$('nx').textContent=g?'Sürpriz! 💁‍♀️':'Sürprize: '+(5-eaten%6)+' 🍓'}
+function start(){N=S.grid;size();const m=N>>1;snake=[{x:m,y:m},{x:m-1,y:m},{x:m-2,y:m}];dir=qdir=[1,0];eaten=0;score=0;parts=[];$('sc').textContent=0;place();show(null);state='play';last=performance.now();acc=0}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove('on');e.style.opacity=0},1600)}
+function step(){
+  dir=qdir;let h={x:snake[0].x+dir[0],y:snake[0].y+dir[1]};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N){if(S.wall)return over();h.x=(h.x+N)%N;h.y=(h.y+N)%N}
+  const grow=h.x===food.x&&h.y===food.y;
+  const body=grow?snake:snake.slice(0,-1);
+  if(body.some(s=>s.x===h.x&&s.y===h.y))return over();
+  snake.unshift(h);
+  if(grow){
+    eaten++;
+    for(let i=0;i<14;i++)parts.push({x:(h.x+.5)*cell,y:(h.y+.5)*cell,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:1,c:food.g?'#f472b6':'#facc15'});
+    if(food.g){score+=50;play('girl');const t='Ye beni '+nextName()+'!';toast('💁‍♀️ '+t);say(t)}else{score+=10;play('eat')}
+    $('sc').textContent=score;place();
+  }else snake.pop();
+}
+function over(){state='over';play('die');if(score>hi){hi=score;localStorage.setItem('sinux.hi',hi);$('hi').textContent=hi}$('fin').innerHTML='Puan: <b>'+score+'</b><br>Rekor: <b>'+hi+'</b>';show('over')}
+function draw(){
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){cx.fillStyle=(x+y)%2?'#166534':'#15803d';cx.fillRect(x*cell,y*cell,cell,cell)}
+  if(!snake)return;
+  const pulse=1+Math.sin(performance.now()/180)*.08;
+  cx.font=Math.floor(cell*.85*pulse)+'px serif';cx.textAlign='center';cx.textBaseline='middle';
+  if(food.g){cx.fillStyle='#f472b655';cx.beginPath();cx.arc((food.x+.5)*cell,(food.y+.5)*cell,cell*.7*pulse,0,7);cx.fill()}
+  cx.fillText(food.e,(food.x+.5)*cell,(food.y+.55)*cell);
+  snake.forEach((s,i)=>{const k=i/snake.length;cx.fillStyle=`hsl(${200+k*60},85%,${60-k*20}%)`;const p=i?cell*.1:cell*.04;cx.beginPath();cx.roundRect(s.x*cell+p,s.y*cell+p,cell-2*p,cell-2*p,cell*.35);cx.fill()});
+  const h=snake[0],ex=(h.x+.5)*cell,ey=(h.y+.5)*cell,ox=dir[0]*cell*.15,oy=dir[1]*cell*.15,px=-dir[1]*cell*.18,py=dir[0]*cell*.18;
+  [[1],[-1]].forEach(([s])=>{cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+ox+px*s,ey+oy+py*s,cell*.13,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(ex+ox*1.5+px*s,ey+oy*1.5+py*s,cell*.06,0,7);cx.fill()});
+  parts=parts.filter(p=>(p.l-=.03)>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)});cx.globalAlpha=1;
+}
+function loop(t){requestAnimationFrame(loop);if(state==='play'){acc+=t-last;const sp=Math.max(S.speed-Math.floor(eaten/6)*4,S.speed*.6);while(acc>=sp&&state==='play'){acc-=sp;step()}}last=t;if(N)draw()}
+requestAnimationFrame(loop);
+function turn(dx,dy){if(state!=='play')return;if(dir[0]===-dx&&dir[1]===-dy)return;qdir=[dx,dy]}
+function pause(){if(state==='play'){state='pause';show('pause')}else if(state==='pause')resume()}
+function resume(){state='play';show(null);last=performance.now();acc=0}
+const KEYS={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+addEventListener('keydown',e=>{audio();if(KEYS[e.key]){e.preventDefault();turn(...KEYS[e.key])}else if([' ','p','P','Escape'].includes(e.key)){e.preventDefault();pause()}else if(e.key==='Enter'&&(state==='menu'||state==='over'))start()});
+let ts;addEventListener('touchstart',e=>{ts=e.touches[0]},{passive:true});
+addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.clientX,dy=t.clientY-ts.clientY;if(Math.max(Math.abs(dx),Math.abs(dy))>25){Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))}ts=null});
+document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();audio();turn(...b.dataset.d.split(',').map(Number))}));
+$('pb').onclick=()=>{audio();pause()};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();play('click');const g=b.dataset.go;
+  if(g==='play')start();else if(g==='resume')resume();else{if(g==='menu'){state='menu';save()}show(g);if(g==='set')bind()}}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause();if(ac)document.hidden?ac.suspend():ac.resume()});
+N=S.grid;size();draw();
+})();
+</script>
+</body>
+</html>
