@@ -100,13 +100,10 @@ FRUITS.concat(GIRL).forEach(e=>{const i=new Image();i.src=twe(e);IMG[e]=i});
 const NAMES=['Abdullah','Ayberk','Kaan','Mustafa','Sefa','Tayyip','Yunus'];
 let bag=[];
 // Komik replikler ({n} = isim); karışık sırayla, tekrar etmeden gelir
-const LINES=['Ye beni {n}!','Hadi hadi {n}, daha hızlı yapabilirsin!','Of acıdı {n}, biraz nazik ol!','Aaa {n}, ısırma öyle!','Ayy utandım {n} 🙈','Yavaş ye {n}, kaçmıyorum ya!',
-'Bu kadar mı {n}? Ben daha fazlasını beklerdim!','Doymadın mı hâlâ {n}?','{n}, beni yiyen ilk yılan sen değilsin!','Gel bakalım {n}, cesaretin varsa!',
-'Ohh, işte bu {n}!','Ay gıdıklanıyorum {n}!','Bir dahakine önce akşam yemeğine çıkar {n}!','{n}, annene söylerim ama!','Hızlı ye {n}, sıradakiler bekliyor!',
-'Mmm, ağzına sağlık {n}!','Kalbimi değil beni yedin {n}!','Of of, terletin beni {n}!','Dur {n}, rujum bozulacak!','Sen ne ateşli yılansın öyle {n}!',
-'Böyle yılana can kurban {n}!','{n}, bu yılan çok hızlı, yetişemiyorum!','Yine mi sen {n}? Özledin galiba!','Biraz da kuyruğunu salla {n}!'];
+// Kısa komik replikler ({n} = isim). Her replik+isim için ses/<replik>-<isim>.mp3 (doğal kadın sesi) vardır.
+const LINES=["Ye beni {n}!", "Hadi {n}, daha hızlı!", "Of, acıdı {n}!", "Ayy {n}, utandım!", "Yavaş ye {n}!", "Bu kadar mı {n}?", "Doymadın mı {n}?", "Ohh, işte bu {n}!", "Gıdıklanıyorum {n}!", "{n}, annene söylerim!", "Mmm, afiyet olsun {n}!", "Terlettin beni {n}!", "Dur {n}, rujum!", "Ateşlisin {n}!", "Özledin mi {n}?", "Kuyruğunu salla {n}!"];
 let lbag=[];
-const nextLine=()=>{if(!lbag.length){lbag=LINES.slice();for(let i=lbag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[lbag[i],lbag[j]]=[lbag[j],lbag[i]]}}return lbag.pop().replace('{n}',nextName())};
+const nextLine=()=>{if(!lbag.length){lbag=LINES.map((_,i)=>i);for(let i=lbag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[lbag[i],lbag[j]]=[lbag[j],lbag[i]]}}const li=lbag.pop(),n=nextName();return {t:LINES[li].replace('{n}',n),f:'ses/'+li+'-'+NAMES.indexOf(n)+'.mp3'}};
 const nextName=()=>{if(!bag.length){bag=NAMES.slice();for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
 
 // ---- Ayarlar ----
@@ -148,6 +145,8 @@ function startMusic(){
 const FEMALE=/yelda|emel|seda|filiz|google|female|kad[ıi]n|zira|aylin|elif/i,MALE=/tolga|ahmet|cem|male|erkek/i;
 function femaleVoice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('tr'));return vs.find(v=>FEMALE.test(v.name)&&!/\bmale/i.test(v.name))||vs.find(v=>!MALE.test(v.name))||vs[0]}
 if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+let vo;
+function voice(l){if(!S.tts)return;if(vo)vo.pause();vo=new Audio(l.f);vo.volume=1;vo.play().catch(()=>say(l.t));vo.onerror=()=>say(l.t)}
 function say(txt){if(!S.tts||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=.95;const v=femaleVoice();if(v)u.voice=v;u.pitch=v&&MALE.test(v.name)?1.9:1.35;speechSynthesis.speak(u)}
 
 // ---- Oyun ----
@@ -175,7 +174,7 @@ function step(){
   if(grow){
     eaten++;
     for(let i=0;i<14;i++)parts.push({x:(h.x+.5)*cell,y:(h.y+.5)*cell,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:1,c:food.g?'#f472b6':'#facc15'});
-    if(food.g){score+=50;play('girl');const t=nextLine();toast('💁‍♀️ '+t);say(t)}else{score+=10;play('eat')}
+    if(food.g){score+=50;play('girl');const l=nextLine();toast('💁‍♀️ '+l.t);voice(l)}else{score+=10;play('eat')}
     $('sc').textContent=score;place();
   }else snake.pop();
 }
